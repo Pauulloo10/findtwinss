@@ -148,7 +148,7 @@ Sur un dépôt privé personnel, GitHub Pro est nécessaire pour imposer cette r
 
 Le fichier [`render.yaml`](render.yaml) décrit un service Web Node.js 24 et une base PostgreSQL 17. Express sert le client compilé et l’API sur la même adresse HTTPS. Render injecte `DATABASE_URL` depuis la base et fournit `PORT`. Les ressources utilisent l’offre gratuite. La base gratuite expire 30 jours après sa création. [Limites de l’offre gratuite](https://render.com/docs/free#free-postgres)
 
-1. Après fusion sur `main`, connectez le dépôt privé `Pauulloo10/findtwins` dans Render avec **New → Blueprint**. Sélectionnez `main`, puis appliquez le fichier `render.yaml`. [Guide Render Blueprints](https://render.com/docs/infrastructure-as-code)
+1. Après fusion sur `main`, connectez le dépôt privé `Pauulloo10/findtwinss` dans Render avec **New → Blueprint**. Sélectionnez `main`, puis appliquez le fichier `render.yaml`. [Guide Render Blueprints](https://render.com/docs/infrastructure-as-code)
 2. Une fois le déploiement prêt, ouvrez l’URL HTTPS indiquée par Render. L’accueil doit afficher **FindTwins**.
 3. Ajoutez `/health` à cette même URL et vérifiez la réponse `{"status":"ok","database":"connected"}`. En cas d’échec, consultez les logs du service et vérifiez que la base est disponible dans Render.
 
