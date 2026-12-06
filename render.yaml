@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: findtwins-demo
+    runtime: node
+    plan: free
+    region: ohio
+    branch: main
+    autoDeployTrigger: checksPass
+    buildCommand: >-
+      npm ci --include=dev --prefix client &&
+      npm run build --prefix client &&
+      npm ci --include=dev --prefix server &&
+      npm run build --prefix server &&
+      npm prune --omit=dev --prefix server
+    startCommand: npm start --prefix server
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: '24.x'
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: findtwins-demo-db
+          property: connectionString
+
+databases:
+  - name: findtwins-demo-db
+    plan: free
+    region: ohio
+    postgresMajorVersion: '17'
+    ipAllowList: []

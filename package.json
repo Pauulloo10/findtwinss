@@ -1,0 +1,22 @@
+{
+  "name": "findtwins",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "lint": "eslint client server",
+    "format": "prettier --write client server *.mjs *.json compose.yaml",
+    "format:check": "prettier --check client server *.mjs *.json compose.yaml",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

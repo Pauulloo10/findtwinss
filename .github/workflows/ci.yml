@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Vérifications
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: findtwins_test
+          POSTGRES_USER: findtwins
+          POSTGRES_PASSWORD: findtwins_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U findtwins -d findtwins_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Installer Node.js 24
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+            server/package-lock.json
+
+      - name: Installer les dépendances
+        run: |
+          npm ci
+          npm ci --prefix client
+          npm ci --prefix server
+
+      - name: Lancer ESLint
+        run: npm run lint
+
+      - name: Vérifier le formatage
+        run: npm run format:check
+
+      - name: Lancer les tests Vitest
+        run: npm test
+        env:
+          TEST_DATABASE_URL: postgresql://findtwins:findtwins_test@127.0.0.1:5432/findtwins_test
+
+      - name: Vérifier TypeScript et compiler le client
+        run: npm run build --prefix client
+
+      - name: Vérifier TypeScript et compiler le serveur
+        run: npm run build --prefix server

@@ -1,0 +1,18 @@
+# Dépendances
+node_modules/
+
+# Compilation, cache et couverture de code
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Variables d’environnement locales
+.env
+.env.*
+!.env.example
+
+# Journaux et fichiers système
+*.log
+.DS_Store
+Thumbs.db
