@@ -88,7 +88,7 @@ Le lien **Connexion** permet de créer un compte puis de se connecter. Vite rela
 
 **Mon profil** permet de modifier le pseudonyme du compte. **Paramètres** permet de choisir le mode et la difficulté proposés au début des parties et d’activer les effets sonores. Les préférences des comptes sont enregistrées dans PostgreSQL. En mode invité, elles s’appliquent jusqu’au rechargement de la page.
 
-Après une victoire solo avec un compte, le bouton **Enregistrer mon résultat** ajoute la partie au classement. Le top 10 par difficulté est public. Depuis **Paramètres**, un joueur connecté peut retirer ses résultats enregistrés.
+Après une victoire solo avec un compte, la partie est enregistrée automatiquement dans le classement. En cas d’erreur, le bouton **Réessayer** relance la sauvegarde depuis l’écran de victoire. Le top 10 par difficulté est public. Depuis **Paramètres**, un joueur connecté peut retirer ses résultats enregistrés.
 
 ### Arrêter ou redémarrer l’environnement
 

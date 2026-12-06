@@ -71,6 +71,15 @@ export function GameResults({
   )
 }
 
+type VictorySaveState =
+  | { status: 'ready' | 'saving' | 'saved' }
+  | { status: 'retry'; message: string }
+  | {
+      status: 'session'
+      message: string
+      sessionVersion: User['sessionVersion']
+    }
+
 function SaveVictory({
   victory,
   user,
@@ -83,49 +92,68 @@ function SaveVictory({
   onLogin: (user: User) => void
 }) {
   const gameId = useRef<string>(null)
-  const [pending, setPending] = useState(false)
-  const [saved, setSaved] = useState(false)
-  const [error, setError] = useState('')
-  const [mustReconnect, setMustReconnect] = useState(false)
+  const saveInProgress = useRef(false)
+  const [saveState, setSaveState] = useState<VictorySaveState>({
+    status: 'ready',
+  })
+  const [reconnecting, setReconnecting] = useState(false)
+  const [loginError, setLoginError] = useState('')
 
-  async function save() {
-    if (pending || saved || !owner || user?.id !== owner.id) return
-    setPending(true)
-    setError('')
-    try {
-      gameId.current ??= crypto.randomUUID()
-      await saveSoloVictory(user, victory, gameId.current)
-      setSaved(true)
-    } catch (reason) {
-      setMustReconnect(reason instanceof AccountSessionError)
-      setError(
-        reason instanceof Error ? reason.message : 'Réessaie dans un instant.',
-      )
-    } finally {
-      setPending(false)
+  useEffect(() => {
+    if (!owner || user?.id !== owner.id || saveInProgress.current) return
+    const sessionRenewed =
+      saveState.status === 'session' &&
+      saveState.sessionVersion !== user.sessionVersion
+    if (saveState.status !== 'ready' && !sessionRenewed) return
+
+    saveInProgress.current = true
+    setSaveState({ status: 'saving' })
+
+    async function save(account: User) {
+      try {
+        gameId.current ??= crypto.randomUUID()
+        await saveSoloVictory(account, victory, gameId.current)
+        setSaveState({ status: 'saved' })
+      } catch (reason) {
+        const message =
+          reason instanceof Error ? reason.message : 'Réessaie dans un instant.'
+        setSaveState(
+          reason instanceof AccountSessionError
+            ? {
+                status: 'session',
+                message,
+                sessionVersion: account.sessionVersion,
+              }
+            : { status: 'retry', message },
+        )
+      } finally {
+        saveInProgress.current = false
+      }
     }
-  }
+
+    void save(user)
+  }, [owner, user, victory, saveState])
 
   async function reconnect(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!owner || pending) return
+    if (!owner || reconnecting || saveInProgress.current) return
     const password = String(
       new FormData(event.currentTarget).get('password') ?? '',
     )
-    setPending(true)
-    setError('')
+    setReconnecting(true)
+    setLoginError('')
     try {
       const account = await loginAccount(owner.email, password)
       if (account.id !== owner.id)
         throw new Error('Reconnecte-toi avec le compte de cette partie.')
       onLogin(account)
-      setMustReconnect(false)
+      setSaveState({ status: 'ready' })
     } catch (reason) {
-      setError(
+      setLoginError(
         reason instanceof Error ? reason.message : 'Réessaie dans un instant.',
       )
     } finally {
-      setPending(false)
+      setReconnecting(false)
     }
   }
 
@@ -133,11 +161,25 @@ function SaveVictory({
   if (owner === null)
     return (
       <p>
-        Connecte-toi avant ta prochaine partie pour pouvoir enregistrer ton
-        résultat.
+        Connecte-toi avant ta prochaine partie pour que ta victoire soit
+        enregistrée automatiquement.
       </p>
     )
-  const reconnectRequired = !saved && (mustReconnect || user?.id !== owner.id)
+  if (saveState.status === 'saved')
+    return (
+      <div className="results-save">
+        <p role="status">Résultat enregistré.</p>
+      </div>
+    )
+
+  const reconnectRequired =
+    saveState.status !== 'saving' &&
+    (user?.id !== owner.id ||
+      (saveState.status === 'session' &&
+        saveState.sessionVersion === user.sessionVersion))
+  const error =
+    (reconnectRequired ? loginError : '') ||
+    ('message' in saveState ? saveState.message : '')
 
   return (
     <div className="results-save">
@@ -162,21 +204,25 @@ function SaveVictory({
               required
             />
           </label>
-          <button className="button-secondary" type="submit" disabled={pending}>
-            {pending ? 'Connexion…' : 'Se reconnecter'}
+          <button
+            className="button-secondary"
+            type="submit"
+            disabled={reconnecting}
+          >
+            {reconnecting ? 'Connexion…' : 'Se reconnecter'}
           </button>
         </form>
-      ) : (
+      ) : saveState.status === 'retry' ? (
         <button
           className="button-secondary"
           type="button"
-          onClick={save}
-          disabled={pending || saved}
+          onClick={() => setSaveState({ status: 'ready' })}
         >
-          {pending ? 'Enregistrement…' : 'Enregistrer mon résultat'}
+          Réessayer
         </button>
+      ) : (
+        <p role="status">Enregistrement…</p>
       )}
-      {saved && <p role="status">Résultat enregistré.</p>}
       {error && (
         <p className="form-error" role="alert">
           {error}
