@@ -18,7 +18,7 @@ Le dépôt héberge `client/` et `server/`. Le client gère le mélange des cart
 
 - **Compte et profil.** Ajouter les écrans d’inscription et de connexion. Un compte utilise une adresse courriel unique pour se connecter et un pseudonyme pour l’affichage. La page de profil permet de modifier le pseudonyme et de se déconnecter.
 - **Configuration.** Un joueur connecté peut retrouver son mode et sa difficulté préférés, ainsi que son choix de sons si les sons sont réalisés. Les paramètres sont chargés après connexion et sauvegardés dans son profil côté serveur. Les pseudonymes du duel sont saisis pour la partie.
-- **Partie et résultats.** Les deux modes sont accessibles en invité. Après une victoire en solo, un joueur authentifié peut enregistrer son résultat. Une défaillance de sauvegarde laisse le résultat affiché et permet de réessayer pendant que l’écran reste ouvert.
+- **Partie et résultats.** Les deux modes sont accessibles en invité. La victoire solo d’un joueur connecté est enregistrée automatiquement. Une défaillance de sauvegarde laisse le résultat affiché et permet de réessayer pendant que l’écran reste ouvert.
 - **Classement.** Remplacer l’écran « Classement local » par un classement partagé qui affiche les dix meilleures victoires solo par difficulté, avec le pseudonyme actuel du joueur, le score, la durée et la date. Il est consultable en invité. Le tri se fait par score décroissant, puis par durée croissante, puis par date d’enregistrement croissante. Une action confirmée dans les paramètres permet au joueur connecté de retirer ses propres résultats du classement.
 
 ## Données et API
@@ -41,7 +41,7 @@ Le dépôt héberge `client/` et `server/`. Le client gère le mélange des cart
 
 Les mots de passe sont hachés avec Argon2id. Le navigateur reçoit un jeton aléatoire dans un cookie de session `HttpOnly`, `SameSite=Lax` et `Secure` en production. PostgreSQL conserve uniquement l’empreinte SHA-256 du jeton, associée à son compte et à sa date d’expiration. Le serveur associe les écritures au compte de la session, vérifie l’origine des requêtes qui modifient les données et limite les tentatives de connexion. La déconnexion détruit la session serveur et efface le cookie. Les opérations de modification et de déconnexion incluent aussi un identifiant de version renvoyé par le serveur. Si le cookie partagé entre les onglets change de session, le serveur refuse une opération issue d’une ancienne interface.
 
-Le client propose la sauvegarde d’une victoire et transmet l’identifiant de partie, le niveau, la durée en millisecondes hors pause et le score final. Le serveur valide les champs, les bornes du score et de la durée selon le niveau. Toute nouvelle tentative d’enregistrer la même partie pour le même compte conserve l’entrée d’origine. Pour cette version, le classement repose sur les victoires déclarées par le client et vérifiées dans ces limites.
+Le client déclenche automatiquement la sauvegarde à la victoire et transmet l’identifiant de partie, le niveau, la durée en millisecondes hors pause et le score final. Le serveur valide les champs, les bornes du score et de la durée selon le niveau. Toute nouvelle tentative d’enregistrer la même partie pour le même compte conserve l’entrée d’origine. Pour cette version, le classement repose sur les victoires déclarées par le client et vérifiées dans ces limites.
 
 ## Validation et livrables
 
