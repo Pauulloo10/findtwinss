@@ -8,6 +8,7 @@ type SoloState = {
   score: number
   streak: number
   result: 'won' | 'lost' | null
+  breakdown?: { cardPoints: number; timeBonus: number; multiplier: number }
   victoryDurationMs?: number
 }
 
@@ -65,6 +66,18 @@ export function createSession(
   }
 }
 
+function finalScore(
+  cardPoints: number,
+  timeBonus: number,
+  difficulty: Difficulty,
+) {
+  const { multiplier } = difficulties[difficulty]
+  return {
+    score: (cardPoints + timeBonus) * multiplier,
+    breakdown: { cardPoints, timeBonus, multiplier },
+  }
+}
+
 function updateClock(session: Session, now: number): Session {
   const { solo, difficulty, board } = session
   if (!solo || solo.result) return session
@@ -79,7 +92,7 @@ function updateClock(session: Session, now: number): Session {
         ...solo,
         secondsLeft: 0,
         result: 'lost',
-        score: solo.score * difficulties[difficulty].multiplier,
+        ...finalScore(solo.score, 0, difficulty),
       },
     }
   }
@@ -191,7 +204,7 @@ export function sessionReducer(
         result: 'won',
         victoryDurationMs:
           difficulties[difficulty].seconds * 1000 - Math.floor(remainingMs),
-        score: (score + timeBonus) * difficulties[difficulty].multiplier,
+        ...finalScore(score, timeBonus, difficulty),
       },
     }
   }

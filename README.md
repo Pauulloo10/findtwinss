@@ -10,9 +10,13 @@ Le jeu propose trois niveaux de difficulté, un mode solo chronométré et un du
 
 [Ressources du jeu et crédits](docs/ressources.md)
 
+## Utiliser cette archive
+
+Extraire le ZIP et ouvrir le dossier contenant ce README. Démarrer PostgreSQL avec `docker compose up -d --wait`, puis suivre les étapes 2 et 3 ci-dessous. Les instructions de clonage concernent le dépôt initial.
+
 ## Prérequis
 
-- **Git** et un compte GitHub autorisé à cloner le dépôt privé. [Installer Git](https://git-scm.com/install/)
+- Pour un clonage du dépôt initial : **Git** et un compte GitHub autorisé à cloner le dépôt privé. [Installer Git](https://git-scm.com/install/)
 - **Node.js 24.x LTS**, avec npm. Après installation, ouvrez un nouveau terminal. [Télécharger Node.js](https://nodejs.org/fr/download)
 - **Docker Compose**. Sur Windows et macOS, installez et ouvrez Docker Desktop. Sur Linux, installez Docker Engine avec le plugin Compose. [Docker Desktop](https://docs.docker.com/desktop/) · [Docker Engine](https://docs.docker.com/engine/install/) · [Plugin Compose](https://docs.docker.com/compose/install/linux/)
 
@@ -153,3 +157,7 @@ Le fichier [`render.yaml`](render.yaml) décrit un service Web Node.js 24 et une
 3. Ajoutez `/health` à cette même URL et vérifiez la réponse `{"status":"ok","database":"connected"}`. En cas d’échec, consultez les logs du service et vérifiez que la base est disponible dans Render.
 
 Render déploie automatiquement les versions de `main` après la réussite des contrôles GitHub Actions. Les changements intégrés sur `dev` peuvent être testés localement avant cette publication.
+
+## Vérifier la navigation en solo
+
+Après les installations npm à la racine et dans le client, exécutez `npx playwright install chromium` puis `npm run test:e2e` à la racine. Le test démarre un client local isolé et simule une session invitée. Le rapport et le conducteur de démonstration sont dans `docs/`.

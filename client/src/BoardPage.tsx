@@ -1,4 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
+import { confirmLeave } from './confirmLeave'
 import { Link, Navigate, useLocation } from 'react-router'
 import { GameResults } from './GameResults'
 import { MemoryCard } from './MemoryCard'
@@ -135,6 +136,7 @@ function GameBoard({
               }
         }
         title={solo.result === 'won' ? 'Victoire !' : 'Temps écoulé'}
+        breakdown={solo.breakdown}
         stats={[
           { label: 'Score final', value: scoreFormat.format(solo.score) },
           { label: 'Paires trouvées', value: pairs },
@@ -261,6 +263,7 @@ function GameBoard({
       </ul>
 
       <Link
+        onClick={confirmLeave}
         className="text-link play-configure"
         to="/configuration"
         state={configuration}

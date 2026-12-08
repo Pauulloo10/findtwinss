@@ -1,3 +1,4 @@
+import { confirmLeave } from './confirmLeave'
 import { useEffect, useRef, useState } from 'react'
 import {
   Link,
@@ -217,19 +218,8 @@ export function App() {
     }
   }
 
-  function confirmLeave(event: React.MouseEvent<HTMLAnchorElement>) {
-    if (
-      pathname === '/jouer' &&
-      roundActive &&
-      !event.metaKey &&
-      !event.ctrlKey &&
-      !event.shiftKey &&
-      !event.altKey &&
-      !window.confirm('Quitter cette partie ? Ta progression sera perdue.')
-    ) {
-      event.preventDefault()
-    }
-  }
+  const guardActiveRound =
+    pathname === '/jouer' && roundActive ? confirmLeave : undefined
 
   useEffect(() => {
     if (previousPath.current !== pathname) {
@@ -246,7 +236,7 @@ export function App() {
 
       <header className="site-header">
         <Link
-          onClick={confirmLeave}
+          onClick={guardActiveRound}
           className="wordmark"
           to="/"
           aria-label="FindTwins, accueil"
@@ -254,21 +244,21 @@ export function App() {
           FindTwins
         </Link>
         <nav aria-label="Navigation principale">
-          <NavLink onClick={confirmLeave} to="/regles">
+          <NavLink onClick={guardActiveRound} to="/regles">
             Règles
           </NavLink>
-          <NavLink onClick={confirmLeave} to="/classement">
+          <NavLink onClick={guardActiveRound} to="/classement">
             Classement
           </NavLink>
-          <NavLink onClick={confirmLeave} to="/parametres">
+          <NavLink onClick={guardActiveRound} to="/parametres">
             Paramètres
           </NavLink>
           {user ? (
-            <NavLink onClick={confirmLeave} to="/profil">
+            <NavLink onClick={guardActiveRound} to="/profil">
               Mon profil
             </NavLink>
           ) : (
-            <NavLink onClick={confirmLeave} to="/connexion">
+            <NavLink onClick={guardActiveRound} to="/connexion">
               Connexion
             </NavLink>
           )}

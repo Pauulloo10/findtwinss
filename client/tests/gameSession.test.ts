@@ -369,3 +369,29 @@ test('termine la partie si la pause est demandée à zéro et repart sans pause'
     result: null,
   })
 })
+
+test('explique le total moyen avec les secondes entières et le multiplicateur', () => {
+  const initial = solo('moyen')
+  const won = pairsOf(initial).reduce(
+    (s, pair) => match(s, pair, 1500),
+    initial,
+  )
+  expect(won.solo?.breakdown).toEqual({
+    cardPoints: 2200,
+    timeBonus: 590,
+    multiplier: 1.5,
+  })
+  expect(won.solo?.score).toBe((2200 + 590) * 1.5)
+})
+
+test('affiche le total après expiration sans bonus de temps', () => {
+  const initial = solo('difficile')
+  const onePair = match(initial, pairsOf(initial)[0], 1000)
+  const lost = sessionReducer(onePair, { type: 'tick', now: 180000 })
+  expect(lost.solo?.breakdown).toEqual({
+    cardPoints: 100,
+    timeBonus: 0,
+    multiplier: 2,
+  })
+  expect(lost.solo?.score).toBe(200)
+})
