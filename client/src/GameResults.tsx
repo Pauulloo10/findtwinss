@@ -10,6 +10,7 @@ import type { SoloVictory } from './leaderboardApi'
 export function GameResults({
   title,
   stats,
+  breakdown,
   configuration,
   victory,
   user,
@@ -17,6 +18,7 @@ export function GameResults({
   onLogin,
 }: {
   title: string
+  breakdown?: { cardPoints: number; timeBonus: number; multiplier: number }
   stats: readonly { label: string; value: string }[]
   configuration: GameConfiguration
   victory?: SoloVictory
@@ -42,6 +44,14 @@ export function GameResults({
             </div>
           ))}
         </dl>
+        {breakdown && (
+          <p className="score-calculation">
+            <strong>Calcul du score</strong>
+            <br />({breakdown.cardPoints.toLocaleString('fr-CA')} pts de jeu +{' '}
+            {breakdown.timeBonus.toLocaleString('fr-CA')} pts de temps) ×{' '}
+            {breakdown.multiplier.toLocaleString('fr-CA')}
+          </p>
+        )}
         {victory && onLogin && (
           <SaveVictory
             victory={victory}
